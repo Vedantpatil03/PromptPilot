@@ -1,0 +1,56 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+!.env.production.example
+*.pem
+*.key
+
+# Python virtual environments
+.venv/
+.venv312/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Frontend dependencies and build outputs
+node_modules/
+dist/
+.vite/
+coverage/
+
+# Private user uploads and generated files
+/backend/uploads/
+/backend/outputs/
+
+# Temporary files and logs
+*.log
+*.tmp
+*.temp
+
+# Local backups and review files
+/frontend_security_backup/
+/requirements-before-production.txt
+*_review.txt
+
+# Editor configuration
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+
+# Local modernization tool files
+/.github/modernize/

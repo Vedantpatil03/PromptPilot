@@ -1,0 +1,362 @@
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+
+/* ========================================
+   1. THEME VARIABLES
+======================================== */
+
+:root {
+  color-scheme: light;
+
+  --color-background: 248 250 252;
+  --color-surface: 255 255 255;
+  --color-surface-hover: 241 245 249;
+  --color-border: 226 232 240;
+  --color-foreground: 15 23 42;
+  --color-muted: 71 85 105;
+}
+
+html.dark {
+  color-scheme: dark;
+
+  --color-background: 15 23 42;
+  --color-surface: 30 41 59;
+  --color-surface-hover: 51 65 85;
+  --color-border: 51 65 85;
+  --color-foreground: 248 250 252;
+  --color-muted: 148 163 184;
+}
+
+
+/* ========================================
+   2. GLOBAL BASE STYLES
+======================================== */
+
+@layer base {
+
+  * {
+    @apply box-border;
+  }
+
+  html {
+    @apply scroll-smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply m-0 min-h-screen bg-background
+           font-sans text-foreground antialiased;
+
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  #root {
+    @apply min-h-screen min-w-0;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+
+  button {
+    @apply cursor-pointer;
+  }
+
+  button:disabled {
+    @apply cursor-not-allowed opacity-50;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible,
+  summary:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid #6366f1;
+    outline-offset: 3px;
+  }
+
+  img,
+  video {
+    max-width: 100%;
+    height: auto;
+  }
+
+  pre {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  ::selection {
+    @apply bg-primary-500/30 text-foreground;
+  }
+
+}
+
+
+/* ========================================
+   3. REUSABLE COMPONENT STYLES
+======================================== */
+
+@layer components {
+
+  /* Application viewport */
+
+  .app-shell {
+    height: 100vh;
+    height: 100dvh;
+  }
+
+
+  /* Skip navigation link */
+
+  .skip-link {
+    @apply fixed left-4 top-4 z-[100]
+           -translate-y-[200%]
+           rounded-xl bg-primary-600
+           px-4 py-3 text-sm font-semibold
+           text-white shadow-lg
+           focus:translate-y-0;
+  }
+
+
+  /* Primary Button */
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center
+           gap-2 rounded-xl bg-primary-600
+           px-4 py-2.5 font-medium text-white
+           transition-colors duration-200
+           hover:bg-primary-700
+           focus-visible:outline-none
+           focus-visible:ring-2
+           focus-visible:ring-primary-500
+           focus-visible:ring-offset-2
+           focus-visible:ring-offset-background;
+  }
+
+
+  /* Secondary Button */
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center
+           gap-2 rounded-xl border border-border
+           bg-surface px-4 py-2.5
+           font-medium text-foreground
+           transition-colors duration-200
+           hover:bg-surface-hover
+           focus-visible:outline-none
+           focus-visible:ring-2
+           focus-visible:ring-primary-500;
+  }
+
+
+  /* Icon Button */
+
+  .btn-icon {
+    @apply inline-flex items-center justify-center
+           rounded-lg p-2 text-muted
+           transition-colors duration-200
+           hover:bg-surface-hover
+           hover:text-foreground
+           focus-visible:outline-none
+           focus-visible:ring-2
+           focus-visible:ring-primary-500;
+  }
+
+
+  /* Cards */
+
+  .app-card {
+    @apply min-w-0 rounded-2xl
+           border border-border bg-surface
+           p-4 shadow-card sm:p-5;
+  }
+
+  .interactive-card {
+    @apply app-card transition-all duration-200
+           hover:border-primary-500/50
+           hover:shadow-glow;
+  }
+
+
+  /* Input Fields */
+
+  .input-field {
+    @apply w-full min-w-0 rounded-xl
+           border border-border bg-background
+           px-4 py-3 text-sm text-foreground
+           placeholder:text-muted
+           outline-none transition-all duration-200
+           focus:border-primary-500
+           focus:ring-2 focus:ring-primary-500/20;
+  }
+
+
+  /* Textarea */
+
+  .textarea-field {
+    @apply input-field min-h-[120px] resize-y;
+  }
+
+
+  /* Labels */
+
+  .field-label {
+    @apply mb-2 block text-sm
+           font-medium text-foreground;
+  }
+
+
+  /* Page Heading */
+
+  .page-title {
+    @apply break-words text-2xl font-bold
+           tracking-tight text-foreground
+           md:text-3xl;
+
+    overflow-wrap: anywhere;
+  }
+
+  .page-description {
+    @apply mt-1 break-words text-sm
+           leading-relaxed text-muted;
+  }
+
+
+  /* Status Badges */
+
+  .status-completed {
+    @apply inline-flex items-center gap-1.5
+           rounded-full bg-green-500/10
+           px-2.5 py-1 text-xs font-medium
+           text-green-700 dark:text-green-400;
+  }
+
+  .status-pending {
+    @apply inline-flex items-center gap-1.5
+           rounded-full bg-amber-500/10
+           px-2.5 py-1 text-xs font-medium
+           text-amber-700 dark:text-amber-400;
+  }
+
+  .status-failed {
+    @apply inline-flex items-center gap-1.5
+           rounded-full bg-red-500/10
+           px-2.5 py-1 text-xs font-medium
+           text-red-700 dark:text-red-400;
+  }
+
+  .status-running {
+    @apply inline-flex items-center gap-1.5
+           rounded-full bg-blue-500/10
+           px-2.5 py-1 text-xs font-medium
+           text-blue-700 dark:text-blue-400;
+  }
+
+
+  /* Sidebar Navigation */
+
+  .nav-item {
+    @apply flex w-full items-center gap-3
+           rounded-xl px-3 py-2.5
+           text-sm font-medium text-muted
+           transition-colors duration-200
+           hover:bg-surface-hover
+           hover:text-foreground
+           focus-visible:outline-none
+           focus-visible:ring-2
+           focus-visible:ring-primary-500;
+  }
+
+  .nav-item-active {
+    @apply bg-primary-500/10
+           text-primary-700
+           dark:text-primary-300;
+  }
+
+}
+
+
+/* ========================================
+   4. RESPONSIVE UTILITIES
+======================================== */
+
+@layer utilities {
+
+  .wrap-anywhere {
+    overflow-wrap: anywhere;
+  }
+
+  .scroll-contained {
+    overscroll-behavior: contain;
+  }
+
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+}
+
+
+/* ========================================
+   5. CUSTOM SCROLLBAR
+======================================== */
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--color-muted) / 0.35);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--color-muted) / 0.6);
+}
+
+
+/* ========================================
+   6. MOBILE REFINEMENTS
+======================================== */
+
+@media (max-width: 639px) {
+
+  ::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+  }
+
+}
+
+
+/* ========================================
+   7. ACCESSIBILITY
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+}

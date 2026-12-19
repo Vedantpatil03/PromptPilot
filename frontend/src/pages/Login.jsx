@@ -1,0 +1,57 @@
+import { useRef, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import AuthLayout from "../components/auth/AuthLayout";
+import { AuthField, PasswordField, AuthError, AuthSubmit } from "../components/auth/AuthFields";
+import { useAuth } from "../context/AuthContext";
+
+export default function Login() {
+  const { signIn } = useAuth();
+  const location = useLocation();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const submitting = useRef(false);
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    if (submitting.current) return;
+    submitting.current = true;
+    setError("");
+    setBusy(true);
+    try {
+      await signIn({ email, password });
+    } catch (failure) {
+      setError(failure?.message || "Unable to sign in. Please try again.");
+    } finally {
+      setPassword("");
+      submitting.current = false;
+      setBusy(false);
+    }
+  }
+
+  return (
+    <AuthLayout title="Welcome back" description="Sign in to access your PromptPilot workspace.">
+      {location.state?.registrationComplete && (
+        <p role="status" className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm">
+          Registration request processed. Sign in to continue.
+        </p>
+      )}
+      <form className="space-y-5" onSubmit={handleSubmit} aria-busy={busy}>
+        <AuthError message={error} />
+        <AuthField id="login-email" label="Email address" name="email" type="email"
+          autoComplete="username" placeholder="you@example.com" required maxLength={254}
+          disabled={busy} value={email} onChange={(event) => setEmail(event.target.value)} />
+        <PasswordField id="login-password" name="password" autoComplete="current-password"
+          required maxLength={128} disabled={busy} value={password}
+          onChange={(event) => setPassword(event.target.value)} />
+        <AuthSubmit busy={busy} pendingLabel="Signing in...">Sign in</AuthSubmit>
+      </form>
+      <p className="text-center text-sm text-muted">
+        New to PromptPilot?{" "}
+        <Link to="/register" state={{ returnTo: location.state?.returnTo }}
+          className="font-semibold text-primary-500 hover:underline">Create an account</Link>
+      </p>
+    </AuthLayout>
+  );
+}

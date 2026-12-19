@@ -1,0 +1,1 @@
+"""Consistent API response helpers."""

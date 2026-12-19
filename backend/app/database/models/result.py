@@ -1,0 +1,1 @@
+"""Generated result persistence model."""
