@@ -1,6 +1,8 @@
 """Main FastAPI application for PromptPilot."""
 
 from contextlib import asynccontextmanager
+import os
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.concurrency import run_in_threadpool
@@ -8,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.router import api_router
 from app.core.auth_config import get_auth_settings
+from app.core.frontend import install_frontend_routes
 from app.core.security import get_dummy_password_hash
 from app.database.collections import ensure_auth_indexes
 from app.database.repositories.task_repository import initialize_task_indexes
@@ -51,13 +54,19 @@ async def prevent_private_api_caching(request, call_next):
 app.include_router(api_router)
 
 
-@app.get("/")
-def home():
-    return {
-        "message": "Welcome to PromptPilot API",
-        "status": "running",
-        "version": "1.0.0",
-    }
+# Serve the compiled React app only when the deployment explicitly opts in.
+# The local API retains its existing root route.
+frontend_dist = os.getenv("PROMPTPILOT_FRONTEND_DIST")
+if frontend_dist:
+    install_frontend_routes(app, Path(frontend_dist))
+else:
+    @app.get("/")
+    def home():
+        return {
+            "message": "Welcome to PromptPilot API",
+            "status": "running",
+            "version": "1.0.0",
+        }
 
 
 @app.get("/health")

@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: promptpilot
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeployTrigger: "off"
+    envVars:
+      - key: MONGODB_URI
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: TAVILY_API_KEY
+        sync: false
+      - key: DATABASE_NAME
+        value: promptpilot_render_demo
+      - key: AUTH_COOKIE_SECURE
+        value: "true"
+      - key: AUTH_REGISTRATION_ENABLED
+        value: "false"
+      - key: DEBUG
+        value: "false"

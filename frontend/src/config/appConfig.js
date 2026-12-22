@@ -1,3 +1,5 @@
+import { resolveApiBaseUrl } from "./apiBaseUrl.js";
+
 // ========================================
 // APPLICATION METADATA
 // ========================================
@@ -14,13 +16,13 @@ export const APP_DESCRIPTION =
 // API CONFIGURATION
 // ========================================
 
-const DEFAULT_API_BASE_URL =
-  "http://localhost:8000/api/v1";
-
-export const API_BASE_URL = (
-  import.meta.env.VITE_API_URL?.trim() ||
-  DEFAULT_API_BASE_URL
-).replace(/\/+$/, "");
+// The deployed SPA and its API share the HTTPS origin. Keep the existing
+// localhost development default and explicit VITE_API_URL overrides.
+export const API_BASE_URL = resolveApiBaseUrl({
+  configuredUrl: import.meta.env.VITE_API_URL,
+  production: import.meta.env.PROD,
+  origin: typeof window !== "undefined" ? window.location.origin : undefined,
+});
 
 
 // ========================================
