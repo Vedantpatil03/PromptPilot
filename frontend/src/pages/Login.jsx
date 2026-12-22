@@ -3,10 +3,12 @@ import { Link, useLocation } from "react-router-dom";
 import AuthLayout from "../components/auth/AuthLayout";
 import { AuthField, PasswordField, AuthError, AuthSubmit } from "../components/auth/AuthFields";
 import { useAuth } from "../context/AuthContext";
+import { useRegistrationMode } from "../hooks/useRegistrationMode";
 
 export default function Login() {
   const { signIn } = useAuth();
   const location = useLocation();
+  const { mode } = useRegistrationMode();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -47,11 +49,13 @@ export default function Login() {
           onChange={(event) => setPassword(event.target.value)} />
         <AuthSubmit busy={busy} pendingLabel="Signing in...">Sign in</AuthSubmit>
       </form>
-      <p className="text-center text-sm text-muted">
-        New to PromptPilot?{" "}
-        <Link to="/register" state={{ returnTo: location.state?.returnTo }}
-          className="font-semibold text-primary-500 hover:underline">Create an account</Link>
-      </p>
+      {(mode === "local" || mode === "verified") && (
+        <p className="text-center text-sm text-muted">
+          New to PromptPilot?{" "}
+          <Link to="/register" state={{ returnTo: location.state?.returnTo }}
+            className="font-semibold text-primary-500 hover:underline">Create an account</Link>
+        </p>
+      )}
     </AuthLayout>
   );
 }

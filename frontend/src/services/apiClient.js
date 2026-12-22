@@ -10,6 +10,7 @@ export class ApiError extends Error {
 
 const AUTH_ENDPOINTS = new Set([
   "/auth/me", "/auth/login", "/auth/register", "/auth/logout",
+  "/auth/registration/status", "/auth/registration/start", "/auth/registration/complete",
 ]);
 
 function messageFrom(data, status) {
