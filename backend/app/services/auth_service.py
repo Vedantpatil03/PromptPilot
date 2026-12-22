@@ -79,8 +79,19 @@ def login_user(request: LoginRequest) -> AuthenticatedSession:
     if current.get("password_hash") != actual_hash:
         raise InvalidCredentialsError("Invalid email or password.")
 
+    epoch = current.get("credential_epoch")
+    if epoch is not None and (not isinstance(epoch, str) or not epoch):
+        raise InvalidCredentialsError("Invalid email or password.")
+    if epoch != user.get("credential_epoch"):
+        raise InvalidCredentialsError("Invalid email or password.")
+
     public_user = serialize_user_document(current)
-    credentials = create_session(user_id)
+    # A reset can occur after the last user lookup but before session insertion.
+    # Bind the session to the credential epoch that was actually verified.
+    credentials = (
+        create_session(user_id) if epoch is None
+        else create_session(user_id, credential_epoch=epoch)
+    )
 
     return AuthenticatedSession(user=public_user, credentials=credentials)
 
@@ -95,6 +106,12 @@ def get_session_user(token: str | None) -> UserResponse:
     user = get_user_by_id(session.get("user_id"))
 
     if user is None or user.get("is_active") is not True:
+        raise InvalidSessionError("Authentication required.")
+
+    epoch = user.get("credential_epoch")
+    if epoch is not None and (not isinstance(epoch, str) or not epoch):
+        raise InvalidSessionError("Authentication required.")
+    if session.get("credential_epoch") != epoch:
         raise InvalidSessionError("Authentication required.")
 
     return serialize_user_document(user)

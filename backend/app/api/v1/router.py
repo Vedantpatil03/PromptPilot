@@ -1,6 +1,7 @@
 """Main API router for PromptPilot."""
 
 from fastapi import APIRouter, Depends
+from app.api.v1.endpoints import password_reset
 
 from app.api.v1.dependencies import get_current_user
 
@@ -28,7 +29,7 @@ api_router = APIRouter(prefix="/api/v1")
 
 api_router.include_router(auth.router)
 
-
+api_router.include_router(password_reset.router)
 # --------------------------------------------------
 # 2. EMAIL VERIFICATION AND REGISTRATION
 # --------------------------------------------------

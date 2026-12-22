@@ -22,10 +22,15 @@ class SessionCredentials:
     expires_at: datetime
 
 
-def create_session(user_id: str) -> SessionCredentials:
+def create_session(user_id: str, *, credential_epoch: str | None = None) -> SessionCredentials:
     """Create a session for a server-verified identity."""
     if not isinstance(user_id, str) or not user_id:
         raise ValueError("A valid user identifier is required.")
+
+    if credential_epoch is not None and (
+        not isinstance(credential_epoch, str) or not credential_epoch
+    ):
+        raise ValueError("Invalid credential epoch.")
 
     token = generate_session_token()
     token_hash = digest_session_token(token)
@@ -36,13 +41,16 @@ def create_session(user_id: str) -> SessionCredentials:
     now = get_utc_now()
     expires_at = now + timedelta(seconds=SESSION_TTL_SECONDS)
 
-    get_auth_sessions_collection().insert_one({
+    record = {
         "token_hash": token_hash,
         "user_id": user_id,
         "created_at": now,
         "last_seen_at": now,
         "expires_at": expires_at,
-    })
+    }
+    if credential_epoch is not None:
+        record["credential_epoch"] = credential_epoch
+    get_auth_sessions_collection().insert_one(record)
 
     return SessionCredentials(token=token, expires_at=expires_at)
 

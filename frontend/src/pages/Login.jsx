@@ -1,9 +1,11 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import AuthLayout from "../components/auth/AuthLayout";
 import { AuthField, PasswordField, AuthError, AuthSubmit } from "../components/auth/AuthFields";
 import { useAuth } from "../context/AuthContext";
 import { useRegistrationMode } from "../hooks/useRegistrationMode";
+import PasswordResetForm from "../components/auth/PasswordResetForm";
+import { getPasswordResetStatus } from "../services/passwordResetService";
 
 export default function Login() {
   const { signIn } = useAuth();
@@ -14,6 +16,18 @@ export default function Login() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const submitting = useRef(false);
+  const [resetAvailable, setResetAvailable] = useState(false);
+  const [recovering, setRecovering] = useState(false);
+  const [resetNotice, setResetNotice] = useState("");
+
+  useEffect(() => {
+    const controller = new AbortController();
+    getPasswordResetStatus({ signal: controller.signal })
+      .then((enabled) => { if (!controller.signal.aborted) setResetAvailable(enabled); })
+      .catch(() => { if (!controller.signal.aborted) setResetAvailable(false); });
+    return () => controller.abort();
+  }, []);
+
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -32,6 +46,17 @@ export default function Login() {
     }
   }
 
+  if (recovering) {
+    return <PasswordResetForm initialEmail={email}
+      onBack={() => setRecovering(false)}
+      onComplete={(message, address) => {
+        setEmail(address);
+        setPassword("");
+        setResetNotice(message);
+        setRecovering(false);
+      }} />;
+  }
+
   return (
     <AuthLayout title="Welcome back" description="Sign in to access your PromptPilot workspace.">
       {location.state?.registrationComplete && (
@@ -39,6 +64,7 @@ export default function Login() {
           Registration request processed. Sign in to continue.
         </p>
       )}
+      {resetNotice && <p role="status" className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm">{resetNotice}</p>}
       <form className="space-y-5" onSubmit={handleSubmit} aria-busy={busy}>
         <AuthError message={error} />
         <AuthField id="login-email" label="Email address" name="email" type="email"
@@ -47,6 +73,15 @@ export default function Login() {
         <PasswordField id="login-password" name="password" autoComplete="current-password"
           required maxLength={128} disabled={busy} value={password}
           onChange={(event) => setPassword(event.target.value)} />
+        {resetAvailable && (
+          <div className="text-right">
+            <button type="button" disabled={busy}
+              className="text-sm font-semibold text-primary-500 hover:underline"
+              onClick={() => { setPassword(""); setError(""); setResetNotice(""); setRecovering(true); }}>
+              Forgot password?
+            </button>
+          </div>
+        )}
         <AuthSubmit busy={busy} pendingLabel="Signing in...">Sign in</AuthSubmit>
       </form>
       {(mode === "local" || mode === "verified") && (

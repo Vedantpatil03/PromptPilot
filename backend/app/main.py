@@ -7,7 +7,7 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
-
+from app.services.password_reset_service import initialize_password_reset
 from app.api.v1.router import api_router
 from app.core.auth_config import get_auth_settings
 from app.core.frontend import install_frontend_routes
@@ -40,6 +40,8 @@ async def lifespan(app: FastAPI):
 
     # Prepare the dummy password hash for secure login.
     await run_in_threadpool(get_dummy_password_hash)
+
+    await run_in_threadpool(initialize_password_reset)
 
     yield
 
