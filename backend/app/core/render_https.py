@@ -8,6 +8,7 @@ from starlette.responses import JSONResponse
 _PRIVATE_NETWORKS = tuple(
     ipaddress.ip_network(cidr)
     for cidr in (
+        "127.0.0.1/32",
         "10.0.0.0/8",
         "172.16.0.0/12",
         "192.168.0.0/16",
