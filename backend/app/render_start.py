@@ -65,16 +65,28 @@ def configure_environment(environ) -> int:
 
 def main() -> None:
     port = configure_environment(os.environ)
-    # Import Uvicorn only after validating the deployment environment.
+    # Only enable the Render edge adapter in the actual Render deployment.
+    if os.environ.get("RENDER") != "true":
+        raise RuntimeError("This entry point requires Render's environment.")
+
+    origin = urlsplit(os.environ["AUTH_ALLOWED_ORIGINS"])
+    hostname = origin.hostname or ""
+    if not hostname.endswith(".onrender.com") or origin.port not in (None, 443):
+        raise RuntimeError("The demo requires its assigned HTTPS Render hostname.")
+
+    # Import and wrap the real FastAPI app after validating its environment.
+    # Render terminates external TLS; the internal proxy hop is HTTP.
     import uvicorn
+    from app.main import app
+    from app.core.render_https import RenderHttpsMiddleware
 
     uvicorn.run(
-        "app.main:app",
+        RenderHttpsMiddleware(app, hostname),
         host="0.0.0.0",
         port=port,
         workers=1,
-        # Don't let arbitrary forwarded headers change the auth rate-limit IP.
-        # The current demo may share an IP-rate-limit bucket behind the proxy.
+        # Keep the existing IP rate-limit protection: don't let Uvicorn
+        # replace request.client with a client-supplied forwarded address.
         proxy_headers=False,
     )
 
